@@ -61,7 +61,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": true
+    "isHighlight": true,
+    "isSold": false
   },
   {
     "id": "fc0214c7-ab15-48bc-890d-2038b0208dce",
@@ -124,7 +125,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": true,
-    "isHighlight": false
+    "isHighlight": false,
+    "isSold": false
   },
   {
     "id": "d9e08fe7-d1d7-4247-8063-4c0b30aa17f7",
@@ -188,7 +190,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": false
+    "isHighlight": false,
+    "isSold": false
   },
   {
     "id": "f74b1f36-16c0-43f2-a8af-9957af8a443d",
@@ -253,7 +256,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": false
+    "isHighlight": false,
+    "isSold": false
   },
   {
     "id": "82a4ac11-5c09-4e83-b310-10feade455a5",
@@ -304,7 +308,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": false
+    "isHighlight": false,
+    "isSold": false
   },
   {
     "id": "67561a19-3120-4143-86e7-259ef1c7ed67",
@@ -367,7 +372,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": false
+    "isHighlight": false,
+    "isSold": false
   },
   {
     "id": "8fc20681-c593-4c37-a181-caf82e774c72",
@@ -428,7 +434,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": false
+    "isHighlight": false,
+    "isSold": false
   },
   {
     "id": "bbf9a01e-6d62-4703-ac0f-d92a772e9ea9",
@@ -494,7 +501,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": true
+    "isHighlight": true,
+    "isSold": false
   },
   {
     "id": "12fe6af2-ff10-4800-a643-63e9c6433199",
@@ -558,7 +566,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": true
+    "isHighlight": true,
+    "isSold": false
   },
   {
     "id": "87fe6af2-ff10-4800-a643-63e9c6433148",
@@ -619,7 +628,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": true
+    "isHighlight": true,
+    "isSold": false
   },
   {
     "id": "d930f1f1-8fc5-478d-a022-572eaa4e92c0",
@@ -681,7 +691,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": false
+    "isHighlight": false,
+    "isSold": false
   },
   {
     "id": "ee13ddbe-1bd6-4a27-8f8b-fa538f262b8a",
@@ -743,7 +754,8 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": false
+    "isHighlight": false,
+    "isSold": false
   },
   {
     "id": "2fc6e546-00dc-4baf-a1e4-2a03d6555182",
@@ -797,6 +809,7 @@
     "agentPhone": "0902024519",
     "updatedAt": "2026-09-17",
     "isFeatured": false,
-    "isHighlight": false
+    "isHighlight": false,
+    "isSold": false
   }
 ]

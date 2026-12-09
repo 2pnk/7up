@@ -142,6 +142,7 @@ function normalizeRows(rawRows) {
       propertyType,
       status,
       isAvailable,
+      isSold,
       statusLabel,
       displayPriceRange: clean(get("display_price_range")) || "Giá liên hệ",
       priceMin,
@@ -201,33 +202,36 @@ async function readWorkbook(filePath) {
 function cardMarkup(p) {
   const image = p.images[0] || PLACEHOLDER;
   const project = p.city || p.district || "Hải Phòng";
-  const area = p.landAreaSqm ? `${esc(p.landAreaSqm)} m² đất` : (p.areaSqm ? `${esc(p.areaSqm)} m² xây dựng` : "Diện tích liên hệ");
+  const area = p.landAreaSqm ? `${esc(p.landAreaSqm)} m²` : (p.areaSqm ? `${esc(p.areaSqm)} m² xây dựng` : "Diện tích liên hệ");
   const floor = p.floors ? `${esc(p.floors)} tầng` : "";
+  const cleanCode = noEmoji(p.title).match(/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*/)?.[0] || "";
+  const pricePerSqm = p.priceMinVnd && num(p.landAreaSqm) ? p.priceMinVnd / num(p.landAreaSqm) / 1_000_000 : null;
+  const pricePerSqmLabel = pricePerSqm ? `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(pricePerSqm)} triệu/m²` : "";
   const badges = [
-    p.isFeatured ? '<span class="pill pill--gold">Nổi bật</span>' : "",
-    p.isHighlight ? '<span class="pill">Đáng chú ý</span>' : "",
-    p.isAvailable ? '<span class="pill pill--light">Đang chào bán</span>' : '<span class="pill pill--light">Liên hệ xác nhận</span>',
+    p.isHighlight ? '<span class="listing-badge listing-badge--hot">HOT DEAL</span>' : (p.isFeatured ? '<span class="listing-badge listing-badge--featured">Nổi bật</span>' : ""),
+    p.isSold ? '<span class="listing-badge listing-badge--muted">Đã giao dịch</span>' : (p.isAvailable ? '<span class="listing-badge listing-badge--status">Còn hàng</span>' : '<span class="listing-badge listing-badge--muted">Liên hệ xác nhận</span>'),
   ].filter(Boolean).join("");
-  const searchText = [p.title, p.shortIntro, p.propertyType, p.address, p.district, p.city, p.legalStatus, p.orientation, p.amenities.join(" "), p.nearby.join(" ")].join(" ").toLocaleLowerCase("vi");
+  const searchText = [p.title, p.shortIntro, p.propertyType, p.address, p.district, p.city, p.legalStatus, p.orientation, p.amenities.join(" "), p.nearby.join(" "), p.description].join(" ").toLocaleLowerCase("vi");
   return `
-    <article class="property-card" data-property-card data-search="${esc(searchText)}" data-project="${esc(project)}" data-type="${esc(p.propertyType)}" data-available="${p.isAvailable ? "1" : "0"}" data-featured="${p.isFeatured ? "1" : "0"}" data-price-min="${p.priceMin ?? ""}" data-price-max="${p.priceMax ?? p.priceMin ?? ""}" data-land-area="${num(p.landAreaSqm) ?? 0}" data-updated="${esc(p.updatedAt)}">
+    <article class="property-card" data-property-card data-search="${esc(searchText)}" data-project="${esc(p.city || "Hải Phòng")}" data-type="${esc(p.propertyType)}" data-available="${p.isAvailable ? "1" : "0"}" data-sold="${p.isSold ? "1" : "0"}" data-featured="${p.isFeatured || p.isHighlight ? "1" : "0"}" data-price-min="${p.priceMin ?? ""}" data-price-max="${p.priceMax ?? p.priceMin ?? ""}" data-price-per-sqm="${pricePerSqm ?? ""}" data-land-area="${num(p.landAreaSqm) ?? 0}" data-updated="${esc(p.updatedAt)}">
       <a class="property-card__media" href="/properties/${esc(p.slug)}/" aria-label="Xem chi tiết ${esc(p.cleanTitle)}">
         <img src="${esc(image)}" alt="${esc(p.cleanTitle)} tại ${esc(project)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-image-fallback="${PLACEHOLDER}">
         <span class="property-card__badges">${badges}</span>
+        ${cleanCode ? `<span class="property-card__code">${esc(cleanCode)}</span>` : ""}
       </a>
       <div class="property-card__body">
-        <div class="property-card__location">⌖ ${esc(project)}</div>
+        <div class="property-card__location"><span aria-hidden="true">⌖</span>${esc(project)}</div>
         <h3><a href="/properties/${esc(p.slug)}/">${esc(p.cleanTitle)}</a></h3>
         <p class="property-card__intro">${esc(p.shortIntro || p.address || "Liên hệ để nhận thông tin chi tiết.")}</p>
-        <div class="property-card__price">${esc(p.displayPriceRange)}</div>
+        <div class="property-card__price-line"><div class="property-card__price">${esc(p.displayPriceRange)}</div>${pricePerSqmLabel ? `<div class="property-card__unit-price">~${esc(pricePerSqmLabel)}</div>` : ""}</div>
         <div class="property-card__facts">
-          <span class="property-card__fact">▧ ${area}</span>
-          ${floor ? `<span class="property-card__fact">⌂ ${floor}</span>` : ""}
-          ${p.orientation ? `<span class="property-card__fact">◇ ${esc(p.orientation)}</span>` : ""}
+          <span class="property-card__fact"><span aria-hidden="true">▧</span>${area}</span>
+          ${floor ? `<span class="property-card__fact"><span aria-hidden="true">⌂</span>${floor}</span>` : ""}
+          ${p.orientation ? `<span class="property-card__fact"><span aria-hidden="true">◇</span>${esc(p.orientation)}</span>` : ""}
         </div>
         <div class="property-card__bottom">
           <span class="property-card__type">${esc(p.propertyType || "Bất động sản")}</span>
-          <a class="text-link" href="/properties/${esc(p.slug)}/">Xem chi tiết <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/properties/${esc(p.slug)}/">Chi tiết <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </article>`;
@@ -308,16 +312,20 @@ ${body}
 }
 
 function homePage(properties) {
-  const sorted = [...properties].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  const sorted = [...properties].sort((a, b) => Number(b.isFeatured || b.isHighlight) - Number(a.isFeatured || a.isHighlight) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
   const projects = [...new Set(properties.map((p) => p.city || "Hải Phòng").filter(Boolean))].sort();
-  const types = [...new Set(properties.map((p) => p.propertyType).filter(Boolean))].sort();
-  const featuredCount = properties.filter((p) => p.isFeatured || p.isHighlight).length;
+  const knownTypeOrder = ["BT Song Lập", "BT Tứ Lập", "BT Đơn Lập", "Liền Kề", "Liền Kề Xẻ Khe"];
+  const types = [...new Set(properties.map((p) => p.propertyType).filter(Boolean))].sort((a, b) => {
+    const ai = knownTypeOrder.indexOf(a), bi = knownTypeOrder.indexOf(b);
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a.localeCompare(b, "vi");
+  });
   const cards = sorted.map(cardMarkup).join("\n");
-  const projectOptions = projects.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
-  const typeOptions = types.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
-  const projectCounts = Object.fromEntries(projects.map((project) => [project, properties.filter((p) => (p.city || "Hải Phòng") === project).length]));
-  const vuyenCount = projectCounts["Vin Vũ Yên"] || 0;
-  const duongKinhCount = projectCounts["Vin Dương Kinh"] || 0;
+  const projectChips = [`<button class="filter-chip is-active" type="button" data-filter-chip data-filter-group="project" data-filter-value="all" aria-pressed="true">Tất cả dự án</button>`, ...projects.map((p) => `<button class="filter-chip" type="button" data-filter-chip data-filter-group="project" data-filter-value="${esc(p)}" aria-pressed="false">${esc(p)}</button>`)].join("");
+  const priceChips = [
+    ["all", "Tất cả mức giá"], ["under3", "Dưới 3 tỷ"], ["3to10", "3 – 10 tỷ"], ["10to30", "10 – 30 tỷ"],
+    ["30to60", "30 – 60 tỷ"], ["60to100", "60 – 100 tỷ"], ["over100", "Trên 100 tỷ"],
+  ].map(([value, label], i) => `<button class="filter-chip${i === 0 ? " is-active" : ""}" type="button" data-filter-chip data-filter-group="price" data-filter-value="${value}" aria-pressed="${i === 0 ? "true" : "false"}">${label}</button>`).join("");
+  const typeChips = [`<button class="filter-chip is-active" type="button" data-filter-chip data-filter-group="type" data-filter-value="all" aria-pressed="true">Tất cả loại hình</button>`, ...types.map((p) => `<button class="filter-chip" type="button" data-filter-chip data-filter-group="type" data-filter-value="${esc(p)}" aria-pressed="false">${esc(p)}</button>`)].join("");
   const cover = sorted.find((p) => p.images.length)?.images[0] || "";
   const itemList = sorted.map((p, index) => ({ "@type": "ListItem", position: index + 1, name: p.cleanTitle, url: `${BASE_URL}/properties/${p.slug}/` }));
   const jsonLd = [
@@ -326,46 +334,51 @@ function homePage(properties) {
   ];
   const body = `${header("home")}
   <main>
-    <section class="hero"><div class="container hero__inner">
-      <div class="eyebrow">Quỹ căn chuyển nhượng · Hải Phòng</div>
-      <h1>Tìm bất động sản phù hợp tại <span>Vinhomes Hải Phòng</span></h1>
-      <p class="hero__lead">Khám phá các căn biệt thự và liền kề tại Vinhomes Royal Island Vũ Yên và Vinhomes Golden City Dương Kinh.</p>
-      <div class="hero__foot"><span><i class="dot"></i> Thông tin căn và giá tham khảo</span><span><i class="dot"></i> Kết nối tư vấn trực tiếp</span></div>
-    </div></section>
-    <section class="search-panel container" aria-label="Tìm kiếm bất động sản"><div class="search-panel__inner">
-      <div class="search-field"><label for="listing-search">Tìm theo mã căn, từ khóa</label><input id="listing-search" type="search" placeholder="Ví dụ: HG9-31, biệt thự, Đảo Vua…" autocomplete="off"></div>
-      <div class="search-field"><label for="filter-project">Dự án</label><select id="filter-project"><option value="all">Tất cả khu vực</option>${projectOptions}</select></div>
-      <div class="search-field"><label for="filter-type">Loại hình</label><select id="filter-type"><option value="all">Tất cả loại hình</option>${typeOptions}</select></div>
-      <div class="search-field"><label for="filter-price">Khoảng giá</label><select id="filter-price"><option value="all">Tất cả mức giá</option><option value="under10">Dưới 10 tỷ</option><option value="10to20">10 – 20 tỷ</option><option value="20to40">20 – 40 tỷ</option><option value="over40">Trên 40 tỷ</option></select></div>
-      <a class="button search-submit" href="#listings">Tìm căn <span aria-hidden="true">→</span></a>
-    </div></section>
-    <div class="container">
-      <section class="stats-row" aria-label="Tổng quan quỹ căn">
-        <div class="stat"><span class="stat__icon">⌂</span><div><strong>${properties.length}</strong><small>Căn đang hiển thị</small></div></div>
-        <div class="stat"><span class="stat__icon">✦</span><div><strong>${featuredCount}</strong><small>Căn nổi bật / đáng chú ý</small></div></div>
-        <div class="stat"><span class="stat__icon">⌖</span><div><strong>${projects.length}</strong><small>Khu vực dự án</small></div></div>
-      </section>
-    </div>
-    <section class="section" id="listings"><div class="container">
-      <div class="section-heading"><div><div class="section-kicker">Danh sách bất động sản</div><h2>Quỹ căn đang giới thiệu</h2><p>Lọc theo dự án, loại hình hoặc mức giá. Mở từng căn để xem mô tả và thông tin chi tiết.</p></div><div class="result-meta"><strong data-result-count>${properties.length}</strong> kết quả</div></div>
-      <div class="listing-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 17px;flex-wrap:wrap">
-        <div style="display:flex;align-items:center;gap:8px;color:#66766e;font-size:12px"><label for="filter-status">Trạng thái</label><select id="filter-status" style="padding:8px 11px;border:1px solid #e1e9e4;border-radius:9px;background:#fff;color:#263c33"><option value="all">Tất cả</option><option value="available">Đang chào bán</option></select><button type="button" data-reset-filters class="button button--outline button--small">Xóa bộ lọc</button></div>
-        <div style="display:flex;align-items:center;gap:8px;color:#66766e;font-size:12px"><label for="filter-sort">Sắp xếp</label><select id="filter-sort" style="padding:8px 11px;border:1px solid #e1e9e4;border-radius:9px;background:#fff;color:#263c33"><option value="featured">Nổi bật trước</option><option value="newest">Cập nhật gần đây</option><option value="price-asc">Giá thấp đến cao</option><option value="price-desc">Giá cao đến thấp</option><option value="area-desc">Diện tích lớn trước</option></select></div>
+    <section class="directory container" aria-label="Tìm kiếm và lọc bất động sản">
+      <div class="directory-heading">
+        <div class="directory-heading__eyebrow">QUỸ CĂN CHUYỂN NHƯỢNG · HẢI PHÒNG</div>
+        <h1>Danh sách bất động sản Vinhomes</h1>
+        <p>Tìm nhanh căn phù hợp tại Vũ Yên và Dương Kinh.</p>
+      </div>
+      <div class="filter-panel">
+        <label class="listing-search" for="listing-search">
+          <span class="listing-search__icon" aria-hidden="true">⌕</span>
+          <input id="listing-search" type="search" placeholder="Tìm theo mã căn, dự án, khu vực, tiện ích…" autocomplete="off" aria-label="Tìm theo mã căn, dự án, khu vực, tiện ích">
+          <button class="listing-search__clear" type="button" data-clear-search aria-label="Xóa từ khóa" hidden>×</button>
+        </label>
+        <div class="quick-filter">
+          <div class="quick-filter__label">DỰ ÁN</div>
+          <div class="quick-filter__chips" role="group" aria-label="Lọc theo dự án">${projectChips}</div>
+        </div>
+        <div class="quick-filter">
+          <div class="quick-filter__label">KHOẢNG GIÁ</div>
+          <div class="quick-filter__chips" role="group" aria-label="Lọc theo khoảng giá">${priceChips}</div>
+        </div>
+        <div class="quick-filter quick-filter--last">
+          <div class="quick-filter__label">LOẠI HÌNH</div>
+          <div class="quick-filter__chips" role="group" aria-label="Lọc theo loại hình">${typeChips}</div>
+        </div>
+        <div class="filter-panel__bottom">
+          <button class="advanced-toggle" type="button" data-advanced-toggle aria-expanded="false" aria-controls="advanced-filters"><span aria-hidden="true">☷</span> Bộ lọc <span class="advanced-toggle__chevron" aria-hidden="true">⌄</span></button>
+          <div class="sort-control"><label for="filter-sort">Sắp xếp</label><select id="filter-sort"><option value="unit-asc">Giá/m² tốt nhất</option><option value="featured">Nổi bật trước</option><option value="newest">Mới cập nhật</option><option value="price-asc">Giá thấp đến cao</option><option value="price-desc">Giá cao đến thấp</option><option value="area-desc">Diện tích lớn nhất</option></select></div>
+        </div>
+        <div class="advanced-filters" id="advanced-filters" data-advanced-panel hidden>
+          <div class="advanced-field"><label for="filter-status">Tình trạng</label><select id="filter-status"><option value="all">Tất cả tình trạng</option><option value="available">Còn hàng</option><option value="other">Liên hệ xác nhận</option><option value="sold">Đã giao dịch</option></select></div>
+          <div class="advanced-field"><label for="filter-area">Diện tích đất</label><select id="filter-area"><option value="all">Tất cả diện tích</option><option value="under150">Dưới 150 m²</option><option value="150to300">150 – 300 m²</option><option value="300to500">300 – 500 m²</option><option value="over500">Trên 500 m²</option></select></div>
+          <button class="reset-filters" type="button" data-reset-filters>Xóa tất cả bộ lọc</button>
+        </div>
+      </div>
+    </section>
+    <section class="section listing-section" id="listings" aria-labelledby="listings-title"><div class="container">
+      <div class="listing-results-head">
+        <div><h2 id="listings-title">Bất động sản đang chào bán</h2><p class="result-meta" data-results-summary>Đang hiển thị <strong data-visible-count>${Math.min(12, properties.length)}</strong> / <strong data-result-count>${properties.length}</strong> căn phù hợp <span>(${properties.length} tổng số)</span></p></div>
+        <div class="listing-results-head__note">Giá và tình trạng được cập nhật thường xuyên</div>
       </div>
       <div class="property-grid" data-property-grid>${cards}</div>
       <div class="empty-state" data-empty-state><strong>Chưa tìm thấy căn phù hợp</strong>Thử đổi từ khóa hoặc xóa bớt bộ lọc để xem thêm kết quả.</div>
       <div class="load-more-wrap"><button class="button button--outline load-more" type="button" data-load-more hidden>Xem thêm bất động sản ↓</button></div>
     </div></section>
-    <section class="project-band"><div class="container"><div class="section-heading"><div><div class="section-kicker">Hai khu vực trọng tâm</div><h2>Khám phá theo dự án</h2><p>Đi thẳng đến các sản phẩm đang được giới thiệu tại từng khu vực.</p></div></div>
-      <div class="project-grid">
-        <article class="project-card"><div class="project-card__kicker">Vũ Yên · Thủy Nguyên</div><h3>Vinhomes Royal Island</h3><p>${vuyenCount} sản phẩm trong danh sách LandNow, gồm biệt thự và nhà liền kề tại các phân khu.</p><a href="/?project=${encodeURIComponent("Vin Vũ Yên")}#listings">Xem quỹ căn Vũ Yên <span>→</span></a></article>
-        <article class="project-card"><div class="project-card__kicker">Dương Kinh · Hải Phòng</div><h3>Vinhomes Golden City</h3><p>${duongKinhCount} sản phẩm trong danh sách LandNow tại khu vực Dương Kinh.</p><a href="/?project=${encodeURIComponent("Vin Dương Kinh")}#listings">Xem quỹ căn Dương Kinh <span>→</span></a></article>
-      </div>
-    </div></section>
-    <section class="process-section"><div class="container"><div class="section-heading"><div><div class="section-kicker">Cách làm việc</div><h2>Bắt đầu từ nhu cầu của bạn</h2><p>Trao đổi rõ nhu cầu trước khi đi xem căn và kiểm tra hồ sơ.</p></div></div>
-      <div class="process-grid"><article class="process-card"><span class="process-card__num">01</span><h3>Chọn căn phù hợp</h3><p>Gửi mã căn hoặc tiêu chí về dự án, loại hình, diện tích và ngân sách.</p></article><article class="process-card"><span class="process-card__num">02</span><h3>Trao đổi thông tin</h3><p>Liên hệ để xác nhận giá, tình trạng và các thông tin cần làm rõ.</p></article><article class="process-card"><span class="process-card__num">03</span><h3>Hẹn xem thực tế</h3><p>Thống nhất lịch xem căn và chủ động kiểm tra giấy tờ trước giao dịch.</p></article></div>
-    </div></section>
-    <section class="cta-band"><div class="container cta-band__inner"><div><h2>Cần tìm căn theo ngân sách?</h2><p>Gửi nhu cầu để được hỗ trợ tra cứu quỹ căn phù hợp.</p></div><a class="button button--gold" data-site-zalo href="https://zalo.me/84902024519" target="_blank" rel="noopener noreferrer">Nhắn tin Zalo ↗</a></div></section>
+    <section class="directory-contact"><div class="container directory-contact__inner"><div><strong>Cần tìm căn theo ngân sách?</strong><p>Gửi nhu cầu để được hỗ trợ tra cứu quỹ căn phù hợp.</p></div><a class="button" data-site-zalo href="https://zalo.me/84902024519" target="_blank" rel="noopener noreferrer">Nhắn tin Zalo ↗</a></div></section>
   </main>
   ${footer()}`;
   return layout({ title: SITE_TITLE, description: SITE_DESCRIPTION, canonicalPath: "/", image: cover, body, jsonLd });

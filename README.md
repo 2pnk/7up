@@ -4,6 +4,20 @@ A static Vietnamese real-estate listings website for GitHub Pages. The source of
 
 The website is generated as plain HTML pages. The homepage and every property detail page are built before publishing, so visitors and search engines can read the listing text without waiting for browser-side spreadsheet loading.
 
+## Homepage experience
+
+The homepage follows the listing-first layout of the supplied Vinhomes reference site. There is **no hero/banner section**: visitors see the property search and filters immediately below the compact header, followed by the live result count and property cards.
+
+- Search by listing code, title, project, location, amenities, legal information, orientation, or description.
+- Tap project chips to switch between all projects, Vin Dương Kinh, and Vin Vũ Yên.
+- Tap price chips for the ranges under 3, 3–10, 10–30, 30–60, 60–100, and over 100 billion VND.
+- Tap property-type chips for the property types found in the workbook.
+- Open **Bộ lọc** for availability and land-area filters.
+- Sort by estimated price per square metre, featured listings, update date, price, or land area. The price-per-square-metre figure is calculated from `price_min` and `land_area_sqm`, so treat it as an indicative comparison rather than a confirmed transaction price.
+- On phones, filter chips scroll horizontally and listing cards switch to a compact image-and-details layout.
+
+These controls are generated from the Excel data at build time and filter the pre-rendered cards in the browser; no Google Sheets, Supabase, or external database service is used.
+
 ## The easy way to update property listings
 
 You only need to update one file: **`LandNow.xlsx`**.
@@ -31,13 +45,26 @@ You do not need to edit generated HTML, `dist`, the sitemap, or the robots file.
 
 ## Publish it on GitHub Pages
 
+### Important: enable Pages once before the first deployment
+
+The workflow builds the site in one job and deploys it in a second job. GitHub requires Pages to be enabled for the repository before the first deployment. This is a one-time setting and cannot be switched on by the default `GITHUB_TOKEN`.
+
+1. Open your repository on GitHub.
+2. Select **Settings → Pages**. (You need repository admin or maintainer permission.)
+3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+4. Save the setting if GitHub displays a Save button.
+5. Open **Actions → Build and publish LandNow → Run workflow**. Choose `main`, then run it.
+
+If this one-time Pages setting is missing, the `Configure GitHub Pages` step can stop with **Get Pages site failed** or **Not Found**. This is not caused by the Excel file or the website build.
+
+
 ### 1. Upload the project
 
 1. Create a new GitHub repository. On a Free account, make it **Public** for GitHub Pages.
 2. Extract the ZIP you received.
 3. Upload the contents of the extracted project folder to the **root** of the repository (not the ZIP file itself and not an extra nested folder).
 4. Make sure `LandNow.xlsx`, `package.json`, `scripts/`, `src/`, and `.github/workflows/deploy.yml` are at the repository root/paths shown here.
-5. The workflow is set to deploy from the `main` branch. If your repository's default branch is named something else, update the branch name in `.github/workflows/deploy.yml`.
+5. The workflow is set to deploy from the `main` branch and uses Node.js 24-compatible GitHub Actions. If your repository's default branch is named something else, update the branch name in `.github/workflows/deploy.yml`.
 
 ### 2. Enable GitHub Pages deployment
 
@@ -120,6 +147,7 @@ Open `src/site-config.js` and change the hotline or Zalo link. The supplied work
 ```text
 .
 ├── .github/workflows/deploy.yml
+├── DEPLOYMENT-FIX.md
 ├── LandNow.xlsx
 ├── CNAME
 ├── package.json
@@ -133,3 +161,26 @@ Open `src/site-config.js` and change the hotline or Zalo link. The supplied work
 │   └── site-config.js
 └── dist/                  # generated output; do not edit by hand
 ```
+
+
+## Troubleshooting deployment
+
+### “Node.js 20 is deprecated”
+
+The workflow uses Node.js 24-compatible action versions: `actions/checkout@v5`, `actions/setup-node@v5`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, and `actions/deploy-pages@v5`. Replace `.github/workflows/deploy.yml` in your repository with the version in this package, then commit and push.
+
+### “Get Pages site failed”
+
+1. Confirm **Settings → Pages → Build and deployment → Source** is set to **GitHub Actions**.
+2. Confirm you have repository admin/maintainer permission and that GitHub Pages is available for this repository and plan. On GitHub Free, the repository must be public.
+3. In **Settings → Actions → General → Workflow permissions**, allow the workflow to run. The workflow itself requests `contents: read`, `pages: write`, and `id-token: write`.
+4. Re-run the workflow from **Actions → Build and publish LandNow → Run workflow**.
+
+The `enablement: true` option in `actions/configure-pages` is not a shortcut with the default `GITHUB_TOKEN`: GitHub requires a separate Personal Access Token with the necessary repository/Pages permissions, or a GitHub App token with administration and Pages write permissions. For a non-technical setup, enabling Pages once in **Settings → Pages** is the simplest and safer method.
+
+If the error text ends with **Resource not accessible by integration**, check repository access and Pages permissions. If it ends with **Not Found**, Pages is usually not enabled yet or the selected publishing source is not GitHub Actions.
+
+
+### “No artifacts named `github-pages` were found”
+
+The workflow is structured as two separate jobs to avoid a GitHub artifact-visibility race: `build` generates the website and uploads an artifact named `github-pages`; `deploy` has `needs: build` and deploys that same named artifact only after the build job is complete. The upload step and deployment step both explicitly use the name `github-pages`. Replace the entire `.github/workflows/deploy.yml` file rather than copying only individual lines. Also disable any older workflow that deploys this same Pages site. See `DEPLOYMENT-FIX.md` for the exact steps.

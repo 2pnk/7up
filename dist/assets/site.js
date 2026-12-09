@@ -29,7 +29,7 @@
     });
   }
 
-  // Image fallback: if a third-party listing photo has expired, keep the card usable.
+  // Keep listing cards usable if a third-party photo URL has expired or blocks hotlinking.
   document.querySelectorAll("img[data-image-fallback]").forEach((img) => {
     img.addEventListener("error", () => {
       const fallback = img.getAttribute("data-image-fallback");
@@ -41,26 +41,26 @@
     }, { once: true });
   });
 
-  // Homepage search and filters operate on the pre-rendered HTML cards.
+  // The homepage filters the statically rendered cards, so search works without an API.
   const grid = document.querySelector("[data-property-grid]");
   if (grid) {
     const cards = Array.from(grid.querySelectorAll("[data-property-card]"));
     const search = document.querySelector("#listing-search");
-    const project = document.querySelector("#filter-project");
-    const type = document.querySelector("#filter-type");
-    const price = document.querySelector("#filter-price");
     const status = document.querySelector("#filter-status");
+    const area = document.querySelector("#filter-area");
     const sort = document.querySelector("#filter-sort");
-    const count = document.querySelector("[data-result-count]");
+    const visibleCount = document.querySelector("[data-visible-count]");
+    const resultCount = document.querySelector("[data-result-count]");
     const empty = document.querySelector("[data-empty-state]");
     const loadMore = document.querySelector("[data-load-more]");
     const reset = document.querySelector("[data-reset-filters]");
+    const clearSearch = document.querySelector("[data-clear-search]");
+    const advancedToggle = document.querySelector("[data-advanced-toggle]");
+    const advancedPanel = document.querySelector("[data-advanced-panel]");
+    const chipButtons = Array.from(document.querySelectorAll("[data-filter-chip]"));
     const pageSize = 12;
     let visibleLimit = pageSize;
-    const projectFromUrl = new URLSearchParams(location.search).get("project");
-    if (project && projectFromUrl && Array.from(project.options).some((option) => option.value === projectFromUrl)) {
-      project.value = projectFromUrl;
-    }
+    const selected = { project: "all", price: "all", type: "all" };
 
     const normalizeSearch = (value) => String(value || "")
       .normalize("NFD")
@@ -68,32 +68,73 @@
       .replace(/[đĐ]/g, (letter) => letter === "Đ" ? "D" : "d")
       .toLocaleLowerCase("vi");
 
+    const activateChip = (group, value) => {
+      selected[group] = value;
+      chipButtons.filter((button) => button.dataset.filterGroup === group).forEach((button) => {
+        const active = button.dataset.filterValue === value;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    };
+
+    const projectFromUrl = new URLSearchParams(location.search).get("project");
+    if (projectFromUrl && chipButtons.some((button) => button.dataset.filterGroup === "project" && button.dataset.filterValue === projectFromUrl)) {
+      activateChip("project", projectFromUrl);
+    }
+
+    const priceRanges = {
+      under3: [0, 3],
+      "3to10": [3, 10],
+      "10to30": [10, 30],
+      "30to60": [30, 60],
+      "60to100": [60, 100],
+      over100: [100, Infinity],
+    };
+
     const currentMatches = () => {
       const query = normalizeSearch((search?.value || "").trim());
-      const projectValue = project?.value || "all";
-      const typeValue = type?.value || "all";
-      const priceValue = price?.value || "all";
+      const projectValue = selected.project;
+      const typeValue = selected.type;
+      const priceValue = selected.price;
       const statusValue = status?.value || "all";
+      const areaValue = area?.value || "all";
 
       return cards.filter((card) => {
-        const text = normalizeSearch(card.dataset.search || "");
-        if (query && !text.includes(query)) return false;
+        if (query && !normalizeSearch(card.dataset.search || "").includes(query)) return false;
         if (projectValue !== "all" && card.dataset.project !== projectValue) return false;
         if (typeValue !== "all" && card.dataset.type !== typeValue) return false;
         if (statusValue === "available" && card.dataset.available !== "1") return false;
-        const min = Number(card.dataset.priceMin || 0);
-        const max = Number(card.dataset.priceMax || min);
-        if (priceValue === "under10" && min > 10) return false;
-        if (priceValue === "10to20" && (max < 10 || min > 20)) return false;
-        if (priceValue === "20to40" && (max < 20 || min > 40)) return false;
-        if (priceValue === "over40" && max < 40) return false;
+        if (statusValue === "other" && (card.dataset.available === "1" || card.dataset.sold === "1")) return false;
+        if (statusValue === "sold" && card.dataset.sold !== "1") return false;
+
+        if (priceValue !== "all") {
+          const range = priceRanges[priceValue];
+          const min = Number(card.dataset.priceMin);
+          const max = Number(card.dataset.priceMax || card.dataset.priceMin);
+          if (!range || !Number.isFinite(min) || !Number.isFinite(max)) return false;
+          if (max < range[0] || min > range[1]) return false;
+        }
+
+        if (areaValue !== "all") {
+          const sqm = Number(card.dataset.landArea || 0);
+          if (!sqm) return false;
+          if (areaValue === "under150" && sqm >= 150) return false;
+          if (areaValue === "150to300" && (sqm < 150 || sqm > 300)) return false;
+          if (areaValue === "300to500" && (sqm < 300 || sqm > 500)) return false;
+          if (areaValue === "over500" && sqm <= 500) return false;
+        }
         return true;
       });
     };
 
     const sortCards = (items) => {
-      const mode = sort?.value || "featured";
+      const mode = sort?.value || "unit-asc";
       return [...items].sort((a, b) => {
+        if (mode === "unit-asc") {
+          const aValue = Number(a.dataset.pricePerSqm || Infinity);
+          const bValue = Number(b.dataset.pricePerSqm || Infinity);
+          return aValue - bValue;
+        }
         if (mode === "price-asc") return Number(a.dataset.priceMin || Infinity) - Number(b.dataset.priceMin || Infinity);
         if (mode === "price-desc") return Number(b.dataset.priceMin || 0) - Number(a.dataset.priceMin || 0);
         if (mode === "area-desc") return Number(b.dataset.landArea || 0) - Number(a.dataset.landArea || 0);
@@ -108,36 +149,49 @@
       const matches = sortCards(currentMatches());
       const visible = matches.slice(0, visibleLimit);
       const visibleSet = new Set(visible);
-      cards.forEach((card) => {
-        card.hidden = !visibleSet.has(card);
-      });
+      cards.forEach((card) => { card.hidden = !visibleSet.has(card); });
       visible.forEach((card) => grid.appendChild(card));
-      if (count) count.textContent = String(matches.length);
+      if (visibleCount) visibleCount.textContent = String(visible.length);
+      if (resultCount) resultCount.textContent = String(matches.length);
       if (empty) empty.classList.toggle("is-visible", matches.length === 0);
       if (loadMore) loadMore.hidden = matches.length <= visibleLimit;
+      if (clearSearch) clearSearch.hidden = !(search?.value || "").length;
     };
 
-    [search, project, type, price, status, sort].filter(Boolean).forEach((control) => {
-      control.addEventListener(control.tagName === "INPUT" ? "input" : "change", () => {
+    chipButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        activateChip(button.dataset.filterGroup, button.dataset.filterValue);
         visibleLimit = pageSize;
         render();
       });
     });
-    if (loadMore) {
-      loadMore.addEventListener("click", () => {
-        visibleLimit += pageSize;
-        render();
-      });
-    }
-    if (reset) {
-      reset.addEventListener("click", () => {
-        if (search) search.value = "";
-        [project, type, price, status].filter(Boolean).forEach((control) => { control.value = "all"; });
-        if (sort) sort.value = "featured";
-        visibleLimit = pageSize;
-        render();
-      });
-    }
+    search?.addEventListener("input", () => { visibleLimit = pageSize; render(); });
+    [status, area, sort].filter(Boolean).forEach((control) => {
+      control.addEventListener("change", () => { visibleLimit = pageSize; render(); });
+    });
+    clearSearch?.addEventListener("click", () => {
+      if (search) search.value = "";
+      render();
+      search?.focus();
+    });
+    advancedToggle?.addEventListener("click", () => {
+      const isOpen = advancedToggle.getAttribute("aria-expanded") !== "true";
+      advancedToggle.setAttribute("aria-expanded", String(isOpen));
+      if (advancedPanel) advancedPanel.hidden = !isOpen;
+      advancedToggle.classList.toggle("is-open", isOpen);
+    });
+    loadMore?.addEventListener("click", () => { visibleLimit += pageSize; render(); });
+    reset?.addEventListener("click", () => {
+      if (search) search.value = "";
+      activateChip("project", "all");
+      activateChip("price", "all");
+      activateChip("type", "all");
+      if (status) status.value = "all";
+      if (area) area.value = "all";
+      if (sort) sort.value = "unit-asc";
+      visibleLimit = pageSize;
+      render();
+    });
     render();
   }
 
