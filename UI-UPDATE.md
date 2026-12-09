@@ -1,4 +1,4 @@
-# LandNow homepage UI update
+# LONG NGUYEN homepage UI update
 
 This version updates the homepage to a listing-first layout based on the supplied reference at https://vinhomes.lovable.app/.
 
@@ -15,4 +15,4 @@ This version updates the homepage to a listing-first layout based on the supplie
 
 ## Update the site
 
-Edit `LandNow.xlsx`, save it with the same filename, and commit the replacement workbook to the repository. GitHub Actions rebuilds the homepage and property pages from that workbook. Do not edit `dist/` manually; it is generated during each build.
+Edit `LongNguyen.xlsx`, save it with the same filename, and commit the replacement workbook to the repository. GitHub Actions rebuilds the homepage and property pages from that workbook. Do not edit `dist/` manually; it is generated during each build.

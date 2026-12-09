@@ -34,10 +34,10 @@ img { max-width: 100%; display: block; }
 .topline a { color: #fff; font-weight: 700; }
 .site-header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.95); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(225,233,228,.9); }
 .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.brand { display: inline-flex; align-items: center; gap: 11px; min-width: 176px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; min-width: 0; flex: 0 1 auto; }
 .brand__mark { width: 42px; height: 42px; border-radius: 13px; object-fit: contain; background: #102d26; padding: 5px; }
 .brand__name { display: block; font-size: 22px; font-weight: 850; letter-spacing: -.055em; line-height: 1.05; color: var(--green); }
-.brand__tag { display: block; margin-top: 4px; color: #7b8983; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.brand__tag { display: block; max-width: 330px; margin-top: 4px; color: #7b8983; font-size: 9px; font-weight: 700; letter-spacing: .01em; line-height: 1.2; text-transform: none; }
 .main-nav { display: flex; align-items: center; gap: 27px; color: #51625b; font-size: 14px; font-weight: 650; }
 .main-nav a:hover { color: var(--green-2); }
 .header-actions { display: flex; align-items: center; gap: 10px; }
@@ -368,11 +368,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 @media (max-width: 700px) {
   .container { width: calc(100% - 24px); }
-  .topline__inner { min-height: 27px; justify-content: center; font-size: 10px; }
+  .topline__inner { min-height: 27px; padding: 4px 0; justify-content: center; flex-wrap: wrap; gap: 2px 10px; font-size: 9px; line-height: 1.25; text-align: center; }
+  .topline__inner > span { flex: 1 1 100%; }
+  .topline__inner > a { flex: 0 0 auto; white-space: nowrap; }
   .header-inner { min-height: 58px; }
   .brand__mark { width: 35px; height: 35px; }
   .brand__name { font-size: 19px; }
-  .brand__tag { margin-top: 2px; font-size: 8px; }
+  .brand__tag { display: none; }
   .main-nav { top: 58px; }
   .directory { padding-top: 13px; }
   .directory-heading { margin-bottom: 10px; }

@@ -1,9 +1,9 @@
 {
-  "name": "landnow-vinduongkinh-static-site",
+  "name": "long-nguyen-vinvuyen-static-site",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Static real-estate listings website generated from LandNow.xlsx for GitHub Pages.",
+  "description": "Static real-estate listings website for LONG NGUYEN, generated from LongNguyen.xlsx for GitHub Pages.",
   "scripts": {
     "build": "node scripts/build.mjs"
   },

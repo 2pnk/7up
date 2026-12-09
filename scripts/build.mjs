@@ -8,9 +8,10 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
 const DIST = path.join(ROOT, "dist");
 const BASE_URL = "https://www.vinduongkinh.com";
-const SITE_NAME = "LandNow";
-const SITE_TITLE = "Bất động sản Vinhomes Vũ Yên & Dương Kinh | LandNow";
-const SITE_DESCRIPTION = "Khám phá quỹ căn biệt thự và liền kề tại Vinhomes Royal Island Vũ Yên, Vinhomes Golden City Dương Kinh, Hải Phòng. Tham khảo giá, diện tích, thông tin căn và liên hệ tư vấn.";
+const SITE_NAME = "LONG NGUYEN";
+const SITE_TITLE = "LONG NGUYEN | Mua Bán Chuyển Nhượng Bất Động Sản Hải Phòng";
+const SITE_DESCRIPTION = "Mua Bán Chuyển Nhượng Bất Động Sản Hải Phòng";
+const PUBLIC_PHONE = "0902024519";
 const PLACEHOLDER = "/assets/no-photo.svg";
 
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -111,7 +112,7 @@ function normalizeRows(rawRows) {
 
     const suppliedId = clean(get("id"));
     const id = suppliedId || `listing-${index + 2}`;
-    if (usedIds.has(id)) throw new Error(`Duplicate listing id "${id}". Make IDs unique in LandNow.xlsx.`);
+    if (usedIds.has(id)) throw new Error(`Duplicate listing id "${id}". Make IDs unique in LongNguyen.xlsx.`);
     usedIds.add(id);
 
     const propertyType = clean(get("property_type"));
@@ -167,11 +168,11 @@ function normalizeRows(rawRows) {
       orientation: clean(get("orientation")),
       amenities: splitList(get("amenities")),
       nearby: splitList(get("nearby")),
-      description: clean(get("description")),
+      description: clean(get("description")).replace(/(?<!\d)0902[ .-]?024[ .-]?519(?!\d)/g, PUBLIC_PHONE),
       images: imageUrls,
       videoUrl,
       agentName: clean(get("agent_name")),
-      agentPhone: clean(get("agent_phone")),
+      agentPhone: PUBLIC_PHONE,
       updatedAt,
       isFeatured: asBool(get("is_featured")),
       isHighlight: asBool(get("is_highlight")),
@@ -183,13 +184,13 @@ function normalizeRows(rawRows) {
 }
 
 async function readWorkbook(filePath) {
-  if (!filePath) throw new Error("LandNow.xlsx was not found in the project root.");
+  if (!filePath) throw new Error("LongNguyen.xlsx was not found in the project root.");
   const XLSXModule = await import("xlsx");
   const XLSX = XLSXModule.default || XLSXModule;
   const workbook = XLSX.readFile(filePath, { cellDates: true });
   const preferred = workbook.Sheets.Properties || workbook.Sheets.Sheet1;
   const sheet = preferred || workbook.Sheets[workbook.SheetNames[0]];
-  if (!sheet) throw new Error("No worksheet found in LandNow.xlsx.");
+  if (!sheet) throw new Error("No worksheet found in LongNguyen.xlsx.");
   const sheetName = preferred ? (workbook.Sheets.Properties ? "Properties" : "Sheet1") : workbook.SheetNames[0];
   const rows = XLSX.utils.sheet_to_json(sheet, { defval: "", raw: true });
   if (!rows.length) throw new Error(`The "${sheetName}" worksheet has no listing rows.`);
@@ -239,12 +240,12 @@ function cardMarkup(p) {
 
 function header(active = "home") {
   return `
-  <div class="topline"><div class="container topline__inner"><span>TƯ VẤN BẤT ĐỘNG SẢN VINHOMES · HẢI PHÒNG</span><a data-site-tel href="tel:+84902024519">Hotline: <span data-site-phone>0902 024 519</span></a></div></div>
+  <div class="topline"><div class="container topline__inner"><span>MUA BÁN CHUYỂN NHƯỢNG BẤT ĐỘNG SẢN HẢI PHÒNG</span><a data-site-tel href="tel:+84902024519">Hotline: <span data-site-phone>0902024519</span></a></div></div>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/" aria-label="LandNow - Trang chủ">
+      <a class="brand" href="/" aria-label="LONG NGUYEN - Trang chủ">
         <img class="brand__mark" src="/favicon.png" alt="" width="42" height="42">
-        <span><span class="brand__name">LandNow</span><span class="brand__tag">Real Estate · Hải Phòng</span></span>
+        <span><span class="brand__name">LONG NGUYEN</span><span class="brand__tag">Mua Bán Chuyển Nhượng Bất Động Sản Hải Phòng</span></span>
       </a>
       <nav class="main-nav" data-main-nav aria-label="Điều hướng chính">
         <a href="/" ${active === "home" ? 'aria-current="page"' : ""}>Trang chủ</a>
@@ -252,7 +253,7 @@ function header(active = "home") {
         <a href="/?project=${encodeURIComponent("Vin Dương Kinh")}#listings">Vin Dương Kinh</a>
         <a href="/#contact">Liên hệ</a>
       </nav>
-      <div class="header-actions"><a class="button button--small" data-site-tel href="tel:+84902024519">☎ <span data-site-phone>0902 024 519</span></a><button class="menu-toggle" type="button" data-menu-toggle aria-label="Mở menu" aria-expanded="false">☰</button></div>
+      <div class="header-actions"><a class="button button--small" data-site-tel href="tel:+84902024519">☎ <span data-site-phone>0902024519</span></a><button class="menu-toggle" type="button" data-menu-toggle aria-label="Mở menu" aria-expanded="false">☰</button></div>
     </div>
   </header>`;
 }
@@ -262,11 +263,11 @@ function footer() {
   <footer class="site-footer" id="contact">
     <div class="container">
       <div class="footer-grid">
-        <div><div class="footer-brand">LandNow</div><p class="footer-copy">Thông tin quỹ căn bất động sản tại Vinhomes Vũ Yên và Vinhomes Dương Kinh, Hải Phòng. Kết nối để nhận thông tin căn, giá tham khảo và lịch xem thực tế.</p><p class="disclaimer">LandNow là website giới thiệu thông tin bất động sản độc lập, không phải website chính thức của Vinhomes. Tên dự án và nhãn hiệu thuộc quyền sở hữu của các chủ thể tương ứng.</p></div>
+        <div><div class="footer-brand">LONG NGUYEN</div><p class="footer-copy">Mua Bán Chuyển Nhượng Bất Động Sản Hải Phòng. Kết nối để nhận thông tin căn, giá tham khảo và lịch xem thực tế tại Vũ Yên và Dương Kinh.</p><p class="disclaimer">LONG NGUYEN là kênh giới thiệu thông tin bất động sản độc lập, không phải website chính thức của Vinhomes. Tên dự án và nhãn hiệu thuộc quyền sở hữu của các chủ thể tương ứng.</p></div>
         <div><div class="footer-title">Khu vực</div><div class="footer-links"><a href="/?project=${encodeURIComponent("Vin Vũ Yên")}#listings">Vinhomes Royal Island · Vũ Yên</a><a href="/?project=${encodeURIComponent("Vin Dương Kinh")}#listings">Vinhomes Golden City · Dương Kinh</a><a href="/#listings">Tất cả bất động sản</a></div></div>
-        <div><div class="footer-title">Liên hệ</div><div class="footer-links"><a data-site-tel href="tel:+84902024519">Hotline: <span data-site-phone>0902 024 519</span></a><a data-site-zalo href="https://zalo.me/84902024519" target="_blank" rel="noopener noreferrer">Nhắn tin Zalo</a><a data-site-zalo href="https://zalo.me/84902024519" target="_blank" rel="noopener noreferrer">Liên hệ qua Zalo</a></div></div>
+        <div><div class="footer-title">Liên hệ</div><div class="footer-links"><a data-site-tel href="tel:+84902024519">Hotline: <span data-site-phone>0902024519</span></a><a data-site-zalo href="https://zalo.me/84902024519" target="_blank" rel="noopener noreferrer">Nhắn tin Zalo</a><a data-site-zalo href="https://zalo.me/84902024519" target="_blank" rel="noopener noreferrer">Liên hệ qua Zalo</a></div></div>
       </div>
-      <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} LandNow. All rights reserved.</span><span>Website: www.vinduongkinh.com</span></div>
+      <div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} LONG NGUYEN. All rights reserved.</span><span>Website: www.vinduongkinh.com</span></div>
     </div>
   </footer>
   <a class="button button--gold floating-contact" data-site-zalo href="https://zalo.me/84902024519" target="_blank" rel="noopener noreferrer">Chat Zalo ↗</a>`;
@@ -330,7 +331,7 @@ function homePage(properties) {
   const itemList = sorted.map((p, index) => ({ "@type": "ListItem", position: index + 1, name: p.cleanTitle, url: `${BASE_URL}/properties/${p.slug}/` }));
   const jsonLd = [
     { "@context": "https://schema.org", "@type": "RealEstateAgent", name: SITE_NAME, url: `${BASE_URL}/`, telephone: "+84902024519", areaServed: [{ "@type": "City", name: "Hải Phòng" }, "Vinhomes Royal Island", "Vinhomes Golden City"], description: SITE_DESCRIPTION },
-    { "@context": "https://schema.org", "@type": "ItemList", name: "Danh sách bất động sản LandNow tại Hải Phòng", numberOfItems: sorted.length, itemListElement: itemList },
+    { "@context": "https://schema.org", "@type": "ItemList", name: "Danh sách bất động sản của LONG NGUYEN tại Hải Phòng", numberOfItems: sorted.length, itemListElement: itemList },
   ];
   const body = `${header("home")}
   <main>
@@ -400,7 +401,7 @@ function propertyPage(p, all) {
   const canonicalUrl = `${BASE_URL}${pathName}`;
   const project = p.city || "Hải Phòng";
   const cover = p.images[0] || PLACEHOLDER;
-  const seoName = `${p.cleanTitle} tại ${project} | LandNow`;
+  const seoName = `${p.cleanTitle} tại ${project} | LONG NGUYEN`;
   const description = [p.shortIntro, p.address, p.displayPriceRange].filter(Boolean).join(" · ").slice(0, 155);
   const photos = p.images.length ? p.images : [PLACEHOLDER];
   const thumbMarkup = photos.slice(0, 8).map((src, i) => `<button type="button" class="gallery-thumb" data-gallery-thumb data-src="${esc(src)}" data-alt="${esc(p.cleanTitle)} - ảnh ${i + 1}" aria-current="${i === 0 ? "true" : "false"}"><img src="${esc(src)}" alt="Ảnh ${i + 1} của ${esc(p.cleanTitle)}" loading="lazy" referrerpolicy="no-referrer" data-image-fallback="${PLACEHOLDER}"></button>`).join("");
@@ -458,8 +459,8 @@ function propertyPage(p, all) {
             <div class="detail-fact"><span>Diện tích đất</span><strong>${p.landAreaSqm ? `${esc(p.landAreaSqm)} m²` : "Đang cập nhật"}</strong></div>
             <div class="detail-fact"><span>Loại hình</span><strong>${esc(p.propertyType || "Đang cập nhật")}</strong></div>
           </div>
-          <div class="detail-contact"><a class="button" data-site-tel href="tel:+84902024519">☎ Gọi <span data-site-phone>0902 024 519</span></a><a class="button button--gold" data-site-zalo href="https://zalo.me/84902024519" target="_blank" rel="noopener noreferrer">Nhắn tin Zalo ↗</a></div>
-          <div class="agent-mini"><span class="agent-avatar">${esc((p.agentName || "L").trim().slice(0, 1).toUpperCase())}</span><div><strong>${esc(p.agentName || "LandNow")}</strong><small>Thông tin liên hệ bất động sản</small></div></div>
+          <div class="detail-contact"><a class="button" data-site-tel href="tel:+84902024519">☎ Gọi <span data-site-phone>0902024519</span></a><a class="button button--gold" data-site-zalo href="https://zalo.me/84902024519" target="_blank" rel="noopener noreferrer">Nhắn tin Zalo ↗</a></div>
+          <div class="agent-mini"><span class="agent-avatar">${esc((p.agentName || "L").trim().slice(0, 1).toUpperCase())}</span><div><strong>${esc(p.agentName || "LONG NGUYEN")}</strong><small>Thông tin liên hệ bất động sản</small></div></div>
           <p class="disclaimer" style="color:#74837b">Giá và tình trạng căn có thể thay đổi. Vui lòng liên hệ để xác nhận trước khi giao dịch.</p>
         </aside>
       </div>
@@ -472,7 +473,7 @@ function propertyPage(p, all) {
 
 function notFoundPage() {
   const body = `${header()}<main class="container" style="min-height:58vh;display:grid;place-items:center;text-align:center;padding:70px 0"><div><div class="section-kicker">404 · Không tìm thấy trang</div><h1 style="font-family:Georgia,serif;font-size:48px;font-weight:500">Trang này không tồn tại</h1><p style="color:#64736e">Đường dẫn có thể đã thay đổi hoặc bất động sản không còn trong danh sách hiện tại.</p><a class="button" href="/">Về trang chủ</a></div></main>${footer()}`;
-  return layout({ title: "Không tìm thấy trang | LandNow", description: "Trang bạn đang tìm không tồn tại.", canonicalPath: "/404.html", body, jsonLd: { "@context": "https://schema.org", "@type": "WebPage", name: "Không tìm thấy trang" } });
+  return layout({ title: "Không tìm thấy trang | LONG NGUYEN", description: "Trang bạn đang tìm không tồn tại.", canonicalPath: "/404.html", body, jsonLd: { "@context": "https://schema.org", "@type": "WebPage", name: "Không tìm thấy trang" } });
 }
 
 function sitemap(properties) {
@@ -524,8 +525,8 @@ async function main() {
     properties = Array.isArray(input) && Array.isArray(input[0]?.images) ? input : normalizeRows(Array.isArray(input) ? input : (input.rows || input));
     console.log(`Loaded ${properties.length} normalized listing(s) from JSON test input.`);
   } else {
-    const workbookPath = path.join(ROOT, "LandNow.xlsx");
-    await fs.access(workbookPath).catch(() => { throw new Error("LandNow.xlsx is missing. Put the workbook in the project root next to package.json."); });
+    const workbookPath = path.join(ROOT, "LongNguyen.xlsx");
+    await fs.access(workbookPath).catch(() => { throw new Error("LongNguyen.xlsx is missing. Put the workbook in the project root next to package.json."); });
     properties = await readWorkbook(workbookPath);
   }
   await buildSite(properties);

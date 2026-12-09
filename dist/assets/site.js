@@ -1,7 +1,7 @@
 (() => {
-  const config = window.LANDNOW_CONFIG || {};
+  const config = window.LONG_NGUYEN_CONFIG || {};
   const phone = config.hotlineTel || "+84902024519";
-  const phoneDisplay = config.hotlineDisplay || "0902 024 519";
+  const phoneDisplay = config.hotlineDisplay || "0902024519";
   const zalo = config.zaloUrl || "https://zalo.me/84902024519";
 
   document.querySelectorAll("[data-site-phone]").forEach((node) => {

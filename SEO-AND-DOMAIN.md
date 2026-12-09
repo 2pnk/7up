@@ -2,7 +2,7 @@
 
 ## Before the first publish
 
-- [ ] `LandNow.xlsx` is at the repository root.
+- [ ] `LongNguyen.xlsx` is at the repository root.
 - [ ] Listing IDs are unique and listing titles are not blank.
 - [ ] Each listing has a useful `short_intro` and a complete `description` where available.
 - [ ] The first image in `image_urls` is the intended cover image.
@@ -23,4 +23,4 @@
 
 ## When a property is no longer available
 
-Update the `status` value in `LandNow.xlsx` and rebuild. Do not leave a listing marked available if it has already been sold or withdrawn. If the listing should no longer be public, remove that row from the workbook; its static page and sitemap entry will be removed at the next build.
+Update the `status` value in `LongNguyen.xlsx` and rebuild. Do not leave a listing marked available if it has already been sold or withdrawn. If the listing should no longer be public, remove that row from the workbook; its static page and sitemap entry will be removed at the next build.

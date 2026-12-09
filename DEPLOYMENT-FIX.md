@@ -1,6 +1,6 @@
 # GitHub Pages deployment troubleshooting
 
-This project builds the website from `LandNow.xlsx` and publishes the generated `dist/` folder to GitHub Pages.
+This project builds the website from `LongNguyen.xlsx` and publishes the generated `dist/` folder to GitHub Pages.
 
 ## Current workflow design
 
@@ -17,7 +17,7 @@ This prevents the artifact-visibility race that can occur when `upload-pages-art
 2. Open **Settings → Pages**.
 3. Under **Build and deployment → Source**, select **GitHub Actions**.
 4. Confirm the repository allows GitHub Actions to run.
-5. Open **Actions → Build and publish LandNow → Run workflow**, select `main`, and run it.
+5. Open **Actions → Build and publish LONG NGUYEN → Run workflow**, select `main`, and run it.
 
 You need repository admin/maintainer permission. GitHub Pages on a GitHub Free account requires a public repository.
 
