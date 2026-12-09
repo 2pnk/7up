@@ -282,6 +282,7 @@ function layout({ title, description, canonicalPath, image, body, jsonLd, type =
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="D9TFmaW_d9XPMJr_t5y1rMdKAb_nB0PljaMLP-GuLlc" />
   <meta name="theme-color" content="#153f35">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
