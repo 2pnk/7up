@@ -7,7 +7,7 @@
 - [ ] Each listing has a useful `short_intro` and a complete `description` where available.
 - [ ] The first image in `image_urls` is the intended cover image.
 - [ ] Price, availability, area and legal-status values have been checked.
-- [ ] GitHub Pages is enabled and its source is set to **GitHub Actions** (one-time repository setting).
+- [ ] GitHub Pages source is set to **GitHub Actions**.
 - [ ] Repository Pages settings contain `www.vinduongkinh.com`.
 - [ ] DNS has the `www` CNAME and the four apex A records.
 - [ ] HTTPS is enabled after the certificate becomes available.

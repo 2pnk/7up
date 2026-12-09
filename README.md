@@ -31,26 +31,13 @@ You do not need to edit generated HTML, `dist`, the sitemap, or the robots file.
 
 ## Publish it on GitHub Pages
 
-### Important: enable Pages once before the first deployment
-
-The workflow builds the site, but GitHub requires Pages to be enabled for the repository before the first deployment. This is a one-time setting and cannot be switched on by the default `GITHUB_TOKEN`.
-
-1. Open your repository on GitHub.
-2. Select **Settings → Pages**. (You need repository admin or maintainer permission.)
-3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-4. Save the setting if GitHub displays a Save button.
-5. Open **Actions → Build and publish LandNow → Run workflow**. Choose `main`, then run it.
-
-If this one-time Pages setting is missing, the `Configure GitHub Pages` step can stop with **Get Pages site failed** or **Not Found**. This is not caused by the Excel file or the website build.
-
-
 ### 1. Upload the project
 
 1. Create a new GitHub repository. On a Free account, make it **Public** for GitHub Pages.
 2. Extract the ZIP you received.
 3. Upload the contents of the extracted project folder to the **root** of the repository (not the ZIP file itself and not an extra nested folder).
 4. Make sure `LandNow.xlsx`, `package.json`, `scripts/`, `src/`, and `.github/workflows/deploy.yml` are at the repository root/paths shown here.
-5. The workflow is set to deploy from the `main` branch and uses Node.js 24-compatible GitHub Actions. If your repository's default branch is named something else, update the branch name in `.github/workflows/deploy.yml`.
+5. The workflow is set to deploy from the `main` branch. If your repository's default branch is named something else, update the branch name in `.github/workflows/deploy.yml`.
 
 ### 2. Enable GitHub Pages deployment
 
@@ -133,7 +120,6 @@ Open `src/site-config.js` and change the hotline or Zalo link. The supplied work
 ```text
 .
 ├── .github/workflows/deploy.yml
-├── DEPLOYMENT-FIX.md
 ├── LandNow.xlsx
 ├── CNAME
 ├── package.json
@@ -147,21 +133,3 @@ Open `src/site-config.js` and change the hotline or Zalo link. The supplied work
 │   └── site-config.js
 └── dist/                  # generated output; do not edit by hand
 ```
-
-
-## Troubleshooting deployment
-
-### “Node.js 20 is deprecated”
-
-The workflow in this package has already been updated to Node.js 24-compatible action versions: `actions/checkout@v5`, `actions/setup-node@v5`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, and `actions/deploy-pages@v5`. Replace the old `.github/workflows/deploy.yml` in your repository with the version in this package, then commit and push. You should no longer see the Node.js 20 warning from these workflow steps.
-
-### “Get Pages site failed”
-
-1. Confirm **Settings → Pages → Build and deployment → Source** is set to **GitHub Actions**.
-2. Confirm you have repository admin/maintainer permission and that GitHub Pages is available for this repository and plan. On GitHub Free, the repository must be public.
-3. In **Settings → Actions → General → Workflow permissions**, allow the workflow to run. The workflow itself requests `contents: read`, `pages: write`, and `id-token: write`.
-4. Re-run the workflow from **Actions → Build and publish LandNow → Run workflow**.
-
-The `enablement: true` option in `actions/configure-pages` is not a shortcut with the default `GITHUB_TOKEN`: GitHub requires a separate Personal Access Token with the necessary repository/Pages permissions, or a GitHub App token with administration and Pages write permissions. For a non-technical setup, enabling Pages once in **Settings → Pages** is the simplest and safer method.
-
-If the error text ends with **Resource not accessible by integration**, check repository access and Pages permissions. If it ends with **Not Found**, Pages is usually not enabled yet or the selected publishing source is not GitHub Actions.
