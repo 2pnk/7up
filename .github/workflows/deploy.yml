@@ -35,6 +35,13 @@ jobs:
       - name: Install build dependency
         run: npm install --no-audit --no-fund
 
+      - name: Reuse optimised photos from earlier builds
+        uses: actions/cache@v5
+        with:
+          path: .image-cache
+          key: photos-${{ hashFiles('LongNguyen.xlsx') }}
+          restore-keys: photos-
+
       - name: Generate static website from LongNguyen.xlsx
         run: npm run build
 
