@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Chưa có ảnh bất động sản">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dfe9e1"/><stop offset="1" stop-color="#b9cec0"/></linearGradient></defs>
-  <rect width="1200" height="800" fill="url(#g)"/>
-  <g fill="none" stroke="#7a9b88" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".75"><path d="M390 450 600 280l210 170v190H390z"/><path d="M520 640V500h160v140"/><path d="M330 450 600 225l270 225"/><path d="M450 385h0M750 385h0"/></g>
-  <text x="600" y="730" text-anchor="middle" fill="#547262" font-family="Arial,sans-serif" font-size="30" letter-spacing="4">LONG NGUYEN · BẤT ĐỘNG SẢN</text>
-</svg>
