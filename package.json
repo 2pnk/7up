@@ -1,5 +1,5 @@
 {
-  "name": "long-nguyen-vinvuyen-static-site",
+  "name": "long-nguyen-vinduongkinh-static-site",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -8,6 +8,7 @@
     "build": "node scripts/build.mjs"
   },
   "dependencies": {
+    "sharp": "0.35.6",
     "xlsx": "0.18.5"
   }
 }

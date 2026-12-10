@@ -32,6 +32,7 @@
   // Keep listing cards usable if a third-party photo URL has expired or blocks hotlinking.
   document.querySelectorAll("img[data-image-fallback]").forEach((img) => {
     img.addEventListener("error", () => {
+      img.removeAttribute("srcset");
       const fallback = img.getAttribute("data-image-fallback");
       if (fallback && img.src !== new URL(fallback, location.href).href) {
         img.src = fallback;
@@ -91,16 +92,18 @@
       over100: [100, Infinity],
     };
 
-    const currentMatches = () => {
-      const query = normalizeSearch((search?.value || "").trim());
-      const projectValue = selected.project;
-      const typeValue = selected.type;
-      const priceValue = selected.price;
+    const currentMatches = (override = {}) => {
+      const pick = { ...selected, ...override };
+      const words = normalizeSearch(search?.value).split(/\s+/).filter(Boolean);
+      const projectValue = pick.project;
+      const typeValue = pick.type;
+      const priceValue = pick.price;
       const statusValue = status?.value || "all";
       const areaValue = area?.value || "all";
 
       return cards.filter((card) => {
-        if (query && !normalizeSearch(card.dataset.search || "").includes(query)) return false;
+        const text = (card.searchText ??= normalizeSearch(card.dataset.search));
+        if (!words.every((word) => text.includes(word))) return false;
         if (projectValue !== "all" && card.dataset.project !== projectValue) return false;
         if (typeValue !== "all" && card.dataset.type !== typeValue) return false;
         if (statusValue === "available" && card.dataset.available !== "1") return false;
@@ -150,7 +153,14 @@
       const visible = matches.slice(0, visibleLimit);
       const visibleSet = new Set(visible);
       cards.forEach((card) => { card.hidden = !visibleSet.has(card); });
-      visible.forEach((card) => grid.appendChild(card));
+      visible.forEach((card, i) => { if (grid.children[i] !== card) grid.insertBefore(card, grid.children[i]); });
+      chipButtons.forEach((chip) => {
+        const { filterGroup: group, filterValue: value } = chip.dataset;
+        if (value === "all") return;
+        const count = currentMatches({ [group]: value }).length;
+        chip.dataset.count = count;
+        chip.classList.toggle("is-empty", !count);
+      });
       if (visibleCount) visibleCount.textContent = String(visible.length);
       if (resultCount) resultCount.textContent = String(matches.length);
       if (empty) empty.classList.toggle("is-visible", matches.length === 0);
@@ -162,7 +172,8 @@
       button.addEventListener("click", () => {
         activateChip(button.dataset.filterGroup, button.dataset.filterValue);
         visibleLimit = pageSize;
-        render();
+        if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(render);
+        else render();
       });
     });
     search?.addEventListener("input", () => { visibleLimit = pageSize; render(); });
@@ -195,19 +206,14 @@
     render();
   }
 
-  // Property gallery: clicking a thumbnail changes the main photograph.
-  const mainImage = document.querySelector("[data-gallery-main]");
-  if (mainImage) {
-    document.querySelectorAll("[data-gallery-thumb]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const nextSrc = button.getAttribute("data-src");
-        if (!nextSrc) return;
-        mainImage.src = nextSrc;
-        mainImage.alt = button.getAttribute("data-alt") || mainImage.alt;
-        document.querySelectorAll("[data-gallery-thumb]").forEach((other) => {
-          other.setAttribute("aria-current", String(other === button));
-        });
-      });
-    });
+  // Property gallery: swipe the photos or tap a thumbnail.
+  const gallery = document.querySelector("[data-gallery-main]");
+  if (gallery) {
+    const thumbs = [...document.querySelectorAll("[data-gallery-thumb]")];
+    thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => gallery.scrollTo({ left: i * gallery.clientWidth })));
+    gallery.addEventListener("scroll", () => {
+      const current = Math.round(gallery.scrollLeft / gallery.clientWidth);
+      thumbs.forEach((thumb, i) => thumb.setAttribute("aria-current", String(i === current)));
+    }, { passive: true });
   }
 })();
